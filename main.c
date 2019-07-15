@@ -15,19 +15,15 @@
 // which contains your updated status?
 // Idunno. Pretty iffy.
 
-
-// Raiding alien ships increases your "standing with their union",
-// which for aliens is more like their "fear" of you,
-// giving you bonuses when fighting them.
-// When this is maxed out,
-// And only 1 alien is in the area,
-// He will chicken out & warp away,
-// Bribing you with an item of some kind?
-// Or make this an option for player:
-// "demand energy", "demand fuel", "demand stealth" etc.
-// In return, you let him live & he escapes.
-
-
+// struct man!
+// each man knows his ship, which can change if he defects?..
+// (so you can load up on men from defeated enemy ships?..
+// but they might be traitors waiting for revenge...)
+// Anyway every action on a ship must be performed by a man
+// Each action takes so many turns to complete
+// So you can be a "lone wolf" captain,
+// But then your ship can only do one thing at a time
+// (Or only those things which can be queued in the captain's computer or w/e)
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -39,42 +35,54 @@
 #define abs(a) (a>=0?a:-a)
 #define swap(a,b) a^=b;b^=a;a^=b;
 
-#define minalienlove (-10)
-#define maxalienlove (20)
-#define minvessellove (-10)
-#define maxvessellove (10)
-#define minfighterlove (-10)
-#define maxfighterlove (10)
-#define minminerlove (-10)
-#define maxminerlove (10)
+#define item_fuel 0
+#define item_energy 1
+#define item_bomb 2
+#define item_maxfuel 3
+#define item_maxenergy 4
+#define item_maxbomb 5
+#define item_pelt 6
+#define item_ore 7
+#define item_maxpelt 8
+#define item_maxore 9
+#define item_stealth 10
+#define item_maxstealth 11
+#define item_armor 12
+#define item_rockproc 13
+#define item_debrisproc 14
+#define item_tractor 15
+#define item_ram 16
+#define items 17
+
+#define groups 4
+#define maxrating 100
+#define minrating 0
+struct group{
+	char *name;
+	int maxlove;
+	int minlove;
+};
+
+struct rock{
+	int item[items];
+	int ore;
+	struct rock *prev, *next;
+};
 
 struct ship{
-	int maxfuel, fuel;
-	int maxenergy, energy;
-	int maxbombs, bombs;
-	int pelts;
-	int ore;
+	int item[items];
+	int rating[groups];
 	int hidden;
-	int alienlove;
-	int vessellove;
-	int fighterlove;
-	int minerlove;
 	int grabbed;
 	int grabmoved;
-	int armor;
-	int stealth;
 	int stealthed;
+	struct ship *prev, *next;
 };
 
 struct area{
-	int rocks;
-	int hadaliens;
-	int aliens;
-	int raided;
-	int vessels;
-	int fighters;
-	int miners;
 	int debris;
+	struct ship *ship;
+	struct rock *rock;
 };
 
 int main(){
@@ -253,7 +261,7 @@ int main(){
 				if(ship.vessellove==maxvessellove){
 					if(ship.ore>=10){
 						ship.ore-=10;
-						ship.maxenergy+=2;
+						ship.stealth=5;
 						printf("You give a trading vessel 10 ore in return for stealth technology! You now have %i ore.\n",ship.ore);
 					}else{
 						printf("You try to trade, but you're too poor...\n");
@@ -714,10 +722,10 @@ int main(){
 		}else if(strcmp(ip,"shoot vessel")==0){
 			if(area.vessels>0){
 				area.vessels=max(0,area.vessels-1);
-				ship.vessellove=max(minvessellove,ship.vessellove-4);
 				area.debris++;
 				printf("BAM! A trading vessel explodes. %i left!\n",area.vessels);
 				if(ship.stealthed<=0){
+					ship.vessellove=max(minvessellove,ship.vessellove-4);
 					printf("Your standing with the trading union is now %i.\n",ship.vessellove);
 				}
 			}else{
@@ -727,10 +735,10 @@ int main(){
 		}else if(strcmp(ip,"shoot fighter")==0){
 			if(area.fighters>0){
 				area.fighters=max(0,area.fighters-1);
-				ship.fighterlove=max(minfighterlove,ship.fighterlove-4);
 				area.debris++;
 				printf("BAM! A fighter explodes. %i left!\n",area.fighters);
 				if(ship.stealthed<=0){
+					ship.fighterlove=max(minfighterlove,ship.fighterlove-4);
 					printf("Your standing with the fighter pilots' union is now %i.\n",ship.fighterlove);
 				}
 			}else{
@@ -740,10 +748,10 @@ int main(){
 		}else if(strcmp(ip,"shoot miner")==0){
 			if(area.miners>0){
 				area.miners=max(0,area.miners-1);
-				ship.minerlove=max(minminerlove,ship.minerlove-4);
 				area.debris++;
 				printf("BAM! A miner explodes. %i left!\n",area.miners);
 				if(ship.stealthed<=0){
+					ship.minerlove=max(minminerlove,ship.minerlove-4);
 					printf("Your standing with the miners' union is now %i.\n",ship.minerlove);
 				}
 			}else{

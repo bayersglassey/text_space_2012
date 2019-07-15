@@ -1,0 +1,25 @@
+wait
+save
+load
+demand fuel/bomb/energy
+buy fuel/stealth/armor
+buy vessel energy/bombs/maxfuel/maxenergy
+buy fighter maxbombs/energy/bombs/
+give pelt
+give pelts
+give ore
+beg
+drop
+grab rock/alien/vessel/fighter/miner
+unhide
+hide rock/alien/vessel/fighter/miner
+ram
+shoot rock/alien/vessel/fighter/miner
+laser (or "shoot alien")
+mine
+bomb
+raid alien
+stealth
+scan
+warp
+quit/exit
