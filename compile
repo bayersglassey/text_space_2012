@@ -1,2 +1,2 @@
-gcc -o main main.c -lmingw32 -lSDLmain -lSDL
+gcc -o main main.c $(sdl-config --cflags --libs)
 printf "Done."
